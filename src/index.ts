@@ -1,9 +1,22 @@
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 import type { AgentInfo } from "./agent-types.js";
 import { AGENT_TYPE_ENV_VARS } from "./constants.js";
 import { loadAgentDefaultPermissions } from "./loader.js";
 import { evaluate, merge } from "./permission.js";
 import { createRegistry } from "./registry.js";
+
+export type AgentSystemContext = { cwd: string };
+export type AgentSystemApi = {
+	on(event: "session_start", handler: (event: unknown, ctx: AgentSystemContext) => Promise<void> | void): void;
+	on(
+		event: "before_agent_start",
+		handler: (
+			event: { systemPrompt: string },
+			ctx: AgentSystemContext,
+		) => Promise<{ systemPrompt: string } | undefined> | { systemPrompt: string } | undefined,
+	): void;
+	getAllTools(): ReadonlyArray<{ name: string }>;
+	setActiveTools(toolNames: string[]): void;
+};
 
 function getAgentType(): string | undefined {
 	for (const envVar of AGENT_TYPE_ENV_VARS) {
@@ -13,7 +26,7 @@ function getAgentType(): string | undefined {
 	return undefined;
 }
 
-export default function agentSystemExtension(pi: ExtensionAPI): void {
+export default function agentSystemExtension(pi: AgentSystemApi): void {
 	const agentType = getAgentType();
 	if (!agentType) return;
 

@@ -96,14 +96,14 @@ export function validateAgentConfig(
 
 	const agentInfo: AgentInfo = {
 		name,
-		description,
 		mode: readAgentMode(frontmatterRecord.mode),
-		model,
-		temperature,
 		prompt: body,
 		permission: fromConfig(normalizePermissionConfig(frontmatterRecord.tools)),
 		native: false,
 	};
+	if (description !== undefined) agentInfo.description = description;
+	if (model !== undefined) agentInfo.model = model;
+	if (temperature !== undefined) agentInfo.temperature = temperature;
 
 	return agentInfo;
 }

@@ -35,9 +35,9 @@ Review code changes.`,
 
 		const agents = await loadAgentsFromDirectory(dir);
 
-		expect(agents.reviewer?.description).toBe("Reviews code");
-		expect(agents.reviewer?.prompt).toBe("Review code changes.");
-		expect(agents.reviewer?.permission).toContainEqual({ permission: "read", pattern: "*", action: "allow" });
+		expect(agents["reviewer"]?.description).toBe("Reviews code");
+		expect(agents["reviewer"]?.prompt).toBe("Review code changes.");
+		expect(agents["reviewer"]?.permission).toContainEqual({ permission: "read", pattern: "*", action: "allow" });
 	});
 
 	it("#given pi and senpi config trees #when loading all agents #then project senpi overrides earlier definitions", async () => {
@@ -51,8 +51,8 @@ Review code changes.`,
 
 		const agents = await loadAllAgents(cwd, home);
 
-		expect(agents.same?.description).toBe("Project");
-		expect(agents.same?.prompt).toBe("Project");
+		expect(agents["same"]?.description).toBe("Project");
+		expect(agents["same"]?.prompt).toBe("Project");
 	});
 
 	it("#given settings files #when loading default permissions #then later project settings win by rule order", async () => {

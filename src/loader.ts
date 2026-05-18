@@ -128,13 +128,15 @@ function isSettingsWithAgentDefaults(value: unknown): value is SettingsWithAgent
 	if (!isRecord(value)) {
 		return false;
 	}
-	if (value.agentDefaults === undefined) {
+	const agentDefaults = value["agentDefaults"];
+	if (agentDefaults === undefined) {
 		return true;
 	}
-	if (!isRecord(value.agentDefaults)) {
+	if (!isRecord(agentDefaults)) {
 		return false;
 	}
-	return value.agentDefaults.permission === undefined || isPermissionConfig(value.agentDefaults.permission);
+	const permission = agentDefaults["permission"];
+	return permission === undefined || isPermissionConfig(permission);
 }
 
 export async function loadAgentDefaultPermissions(cwd: string, homeDir: string = os.homedir()): Promise<Ruleset> {

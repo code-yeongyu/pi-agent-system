@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AgentSystemApi, AgentSystemContext } from "../src/index.js";
 import agentSystemExtension from "../src/index.js";
 
-type Handler = (event: Record<string, unknown>, ctx: { cwd: string }) => Promise<unknown> | unknown;
+type Handler = (event: unknown, ctx: AgentSystemContext) => Promise<unknown> | unknown;
 
 type MockPi = {
-	on: ReturnType<typeof vi.fn<(event: string, handler: Handler) => void>>;
+	on: AgentSystemApi["on"];
 	getAllTools: ReturnType<typeof vi.fn<() => { name: string; description: string; parameters: unknown }[]>>;
 	setActiveTools: ReturnType<typeof vi.fn<(tools: string[]) => void>>;
 	handlers: Map<string, Handler>;
@@ -12,11 +13,12 @@ type MockPi = {
 
 function createMockPi(): MockPi {
 	const handlers = new Map<string, Handler>();
+	const on: AgentSystemApi["on"] = (event, handler) => {
+		handlers.set(event, (payload, ctx) => handler(payload as never, ctx));
+	};
 	return {
 		handlers,
-		on: vi.fn((event: string, handler: Handler) => {
-			handlers.set(event, handler);
-		}),
+		on,
 		getAllTools: vi.fn(() => [
 			{ name: "read", description: "Read", parameters: {} },
 			{ name: "bash", description: "Bash", parameters: {} },
@@ -28,7 +30,7 @@ function createMockPi(): MockPi {
 }
 
 function registerExtension(pi: MockPi): void {
-	agentSystemExtension(pi as unknown as Parameters<typeof agentSystemExtension>[0]);
+	agentSystemExtension(pi);
 }
 
 afterEach(() => {
@@ -41,7 +43,7 @@ describe("agentSystemExtension", () => {
 
 		registerExtension(pi);
 
-		expect(pi.on).not.toHaveBeenCalled();
+		expect(pi.handlers.size).toBe(0);
 	});
 
 	it("#given explore agent type #when session starts #then read-only tools are active", async () => {
